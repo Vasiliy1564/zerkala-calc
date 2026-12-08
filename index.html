@@ -1978,7 +1978,7 @@ function setLight(on, btn) {
   if (group === 'clr') {
     if (val === 'tri') {
       state.ctrl = 'touch';
-      document.querySelectorAll('#lightOpts .opt-grid:first-of-type .opt-card').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('#lightOpts [id^="ctrl-"]').forEach(c => c.classList.remove('active'));
       document.getElementById('ctrl-touch').classList.add('active');
     }
     renderMirrorSvg();
