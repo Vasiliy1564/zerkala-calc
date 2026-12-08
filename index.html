@@ -1246,6 +1246,11 @@ header .tagline {
               <stop offset="40%" style="stop-color:#2a4a40;stop-opacity:0.15" />
               <stop offset="100%" style="stop-color:#1a3a30;stop-opacity:0" />
             </linearGradient>
+            <linearGradient id="triGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#ffb347" />
+              <stop offset="50%" style="stop-color:#fff6e6" />
+              <stop offset="100%" style="stop-color:#4facfe" />
+            </linearGradient>
             <linearGradient id="glareGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" style="stop-color:#fff;stop-opacity:0.0" />
               <stop offset="45%" style="stop-color:#fff;stop-opacity:0.0" />
@@ -1431,6 +1436,9 @@ header .tagline {
         <div class="opt-card" onclick="pick('clr','neutral',this)" data-val="neutral" id="clr-neutral">
           <div class="color-dot dot-neutral"></div>
           Нейтральный
+        </div>
+        <div class="opt-card" onclick="pick('clr','tri',this)" data-val="tri" id="clr-tri" style="grid-column:1 / -1">
+          Трёхцветная — тёплый, нейтральный и холодный
         </div>
       </div>
     </div>
@@ -1748,7 +1756,7 @@ function renderMirrorSvg() {
   const clr = state.clr;
   const facet = state.facet;
 
-  const colors = { warm: '#ffb347', cold: '#4facfe', neutral: '#e0e0e0' };
+  const colors = { warm: '#ffb347', cold: '#4facfe', neutral: '#e0e0e0', tri: 'url(#triGlow)' };
   const glowColor = colors[clr] || '#00d9a3';
   const facetW = { none: 0, 10: 3, 20: 6, 25: 8 }[facet] || 0;
 
@@ -1968,6 +1976,11 @@ function setLight(on, btn) {
   el.classList.add('active');
 
   if (group === 'clr') {
+    if (val === 'tri') {
+      state.ctrl = 'touch';
+      document.querySelectorAll('#lightOpts .opt-grid:first-of-type .opt-card').forEach(c => c.classList.remove('active'));
+      document.getElementById('ctrl-touch').classList.add('active');
+    }
     renderMirrorSvg();
     document.querySelector('.preview-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -2109,9 +2122,9 @@ function calc(skipScroll) {
 
   const costMirror = area * glassRate;
   const costEdge = (state.facet === 'none') ? (per * 150) : 0;
-  const costLED = state.light ? (Math.ceil(per / 5) * 500) : 0;
+  const costLED = state.light ? (Math.ceil(Math.max(per, 5) / 5) * (state.clr === 'tri' ? 2400 : 500)) : 0;
   const costBlock = state.light ? 600 : 0;
-  const costSwitch = state.light ? 500 : 0;
+  const costSwitch = state.light ? 700 : 0;
   const costCorner = state.light ? (Math.max(per, 6) * 80) : 0;
   const costCornerDel = state.light ? 700 : 0;
   const costDelZ = maxD >= 200 ? 500 : 0;
@@ -2164,7 +2177,7 @@ function calc(skipScroll) {
   document.getElementById('r-inc').innerHTML = inc;
   document.getElementById('r-note').textContent = 'Срок изготовления — до '+days+' дней. Замер бесплатно.';
   // Build detailed order description
-  const CLR_LABELS = { warm: 'тёплый', cold: 'холодный', neutral: 'нейтральный' };
+  const CLR_LABELS = { warm: 'тёплый', cold: 'холодный', neutral: 'нейтральный', tri: 'трёхцветный' };
   const CTRL_LABELS = { wave: 'взмах рукой', sensor: 'сенсор на зеркале', remote: 'пульт ДУ', smart: 'Wi-Fi / умный дом' };
   const FACET_LABELS = { none: 'без фацета', '10': 'фацет 10 мм', '20': 'фацет 20 мм', '25': 'фацет 25 мм' };
 
